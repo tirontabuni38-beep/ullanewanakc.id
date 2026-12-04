@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ulla Newanakc — Promosi Produk Lokal</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="mobile-app">
+    <header>
+      <div class="hdr-row">
+        <div>
+          <h1 class="brand-name" id="hdrBrand">Ulla Newanakc</h1>
+          <div class="brand-sub" id="hdrTagline">Katalog & Promosi Produk Lokal</div>
+        </div>
+        <div class="hdr-actions">
+          <button class="hdr-btn" id="themeBtn" title="Ganti Tema">🌙</button>
+          <button class="hdr-btn" id="hdrAdminBtn" onclick="handleAdminAccess()">Admin</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- TAB 1: KATALOG & PROMOSI PRODUK LOKAL -->
+      <section id="view-katalog" class="view active">
+        <div class="hero-card">
+          <h2 id="heroTitle">Dukung Produk Lokal Ulla Newanakc</h2>
+          <p id="heroDesc">Temukan kuliner khas, kerajinan tangan, hasil tani, dan produk kreatif lokal berkualitas langsung dari pelaku usaha.</p>
+        </div>
+
+        <div class="grid-2">
+          <div class="stat-box">
+            <div class="stat-lbl">Produk Lokal Aktif</div>
+            <div class="stat-val" id="countProduk">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-lbl">Item di Keranjang</div>
+            <div class="stat-val" id="countKeranjang">0</div>
+          </div>
+        </div>
+
+        <input type="text" id="cariProduk" placeholder="Cari produk lokal atau nama usaha..." oninput="renderKatalog()" />
+
+        <div class="filter-scroll" id="kategoriChips">
+          <button class="chip active" onclick="pilihKategori('Semua', this)">Semua</button>
+          <button class="chip" onclick="pilihKategori('Kuliner', this)">Kuliner</button>
+          <button class="chip" onclick="pilihKategori('Kerajinan', this)">Kerajinan</button>
+          <button class="chip" onclick="pilihKategori('Pertanian', this)">Pertanian</button>
+          <button class="chip" onclick="pilihKategori('Fashion', this)">Fashion</button>
+        </div>
+
+        <div id="daftarProduk"></div>
+      </section>
+
+      <!-- TAB 2: KERANJANG & CHECKOUT -->
+      <section id="view-keranjang" class="view">
+        <div class="card">
+          <div class="card-title">
+            <span>Keranjang Belanja</span>
+            <span class="badge" id="totalBelanjaBadge">Rp 0</span>
+          </div>
+          <div id="isiKeranjang"><div class="empty">Keranjang masih kosong. Pilih produk di tab Katalog.</div></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>Data Pemesan</span></div>
+          <input type="text" id="namaPemesan" placeholder="Nama lengkap pembeli..." />
+          <input type="text" id="waPemesan" placeholder="Nomor HP / WhatsApp pembeli..." />
+          <textarea id="alamatPemesan" placeholder="Alamat pengiriman atau catatan pesanan..."></textarea>
+          <div class="row">
+            <button class="btn btn-primary" style="flex: 1;" onclick="buatPesananLokal()">Simpan Pesanan</button>
+            <button class="btn btn-accent" style="flex: 1;" onclick="pesanViaWhatsApp()">Order WhatsApp</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: TESTIMONI & PROFIL USAHA -->
+      <section id="view-testimoni" class="view">
+        <div class="card">
+          <div class="card-title"><span>Tentang Ulla Newanakc</span></div>
+          <p class="prod-desc" id="profilUsahaText" style="margin-top: 0;">
+            Ulla Newanakc memfasilitasi promosi produk lokal pilihan agar mudah ditemukan, dipesan, dan direkomendasikan oleh masyarakat luas.
+          </p>
+          <div class="prod-maker">Kontak Admin WA: <strong id="kontakWaText">-</strong> • Lokasi: <strong id="lokasiUsahaText">-</strong></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>Tulis Ulasan / Testimoni</span></div>
+          <input type="text" id="ulasanNama" placeholder="Nama kamu..." />
+          <select id="ulasanRating">
+            <option value="⭐⭐⭐⭐⭐ (5/5)">⭐⭐⭐⭐⭐ (5/5 - Sangat Puas)</option>
+            <option value="⭐⭐⭐⭐ (4/5)">⭐⭐⭐⭐ (4/5 - Puas)</option>
+            <option value="⭐⭐⭐ (3/5)">⭐⭐⭐ (3/5 - Cukup)</option>
+          </select>
+          <textarea id="ulasanPesan" placeholder="Bagikan pengalaman membeli produk lokal Ulla Newanakc..."></textarea>
+          <button class="btn btn-primary" style="width: 100%;" onclick="kirimUlasan()">Kirim Ulasan</button>
+        </div>
+
+        <div class="card-title"><span>Ulasan Pembeli</span></div>
+        <div id="daftarUlasan"></div>
+      </section>
+
+      <!-- TAB 4: PANEL ADMIN LENGKAP -->
+      <section id="view-admin" class="view">
+        <div class="card" style="border-left: 4px solid var(--accent);">
+          <div class="card-title">
+            <span>Panel Admin — Ulla Newanakc</span>
+            <button class="btn btn-danger" onclick="keluarAdmin()">Keluar</button>
+          </div>
+          <div class="grid-2" style="margin-bottom: 0;">
+            <div class="stat-box">
+              <div class="stat-lbl">Pesanan Masuk</div>
+              <div class="stat-val" id="admJmlPesanan">0</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-lbl">Kas Penjualan</div>
+              <div class="stat-val" id="admKasTotal">Rp 0</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="filter-scroll">
+          <button class="chip active" onclick="bukaSubAdmin('sub-produk', this)">Kelola Produk</button>
+          <button class="chip" onclick="bukaSubAdmin('sub-pesanan', this)">Pesanan Masuk</button>
+          <button class="chip" onclick="bukaSubAdmin('sub-kas', this)">Kas & Keuangan</button>
+          <button class="chip" onclick="bukaSubAdmin('sub-pengaturan', this)">Pengaturan & Backup</button>
+        </div>
+
+        <!-- SUB 1: KELOLA PRODUK -->
+        <div id="sub-produk" class="sub-admin">
+          <div class="card">
+            <div class="card-title"><span id="judulFormProduk">Tambah Produk Lokal Baru</span></div>
+            <input type="hidden" id="editProdukId" />
+            <input type="text" id="inpNamaProduk" placeholder="Nama produk lokal..." />
+            <div class="row">
+              <select id="inpKategoriProduk">
+                <option value="Kuliner">Kuliner</option>
+                <option value="Kerajinan">Kerajinan</option>
+                <option value="Pertanian">Pertanian</option>
+                <option value="Fashion">Fashion</option>
+              </select>
+              <input type="text" id="inpEmojiProduk" placeholder="Emoji (cth: 🍯)" />
+            </div>
+            <div class="row">
+              <input type="number" id="inpHargaProduk" placeholder="Harga (Rp)" min="0" />
+              <input type="number" id="inpStokProduk" placeholder="Stok" min="0" />
+            </div>
+            <input type="text" id="inpUsahaProduk" placeholder="Nama pelaku usaha / produsen lokal..." />
+            <input type="text" id="inpPromoProduk" placeholder="Label promo (opsional, cth: Promo Lokal)" />
+            <textarea id="inpDeskProduk" placeholder="Deskripsi keunggulan produk lokal..."></textarea>
+            <div class="row">
+              <button class="btn btn-primary" style="flex: 1;" onclick="simpanProdukAdmin()">Simpan Produk</button>
+              <button class="btn btn-secondary" onclick="resetFormProduk()">Batal</button>
+            </div>
+          </div>
+          <div id="admDaftarProduk"></div>
+        </div>
+
+        <!-- SUB 2: PESANAN MASUK -->
+        <div id="sub-pesanan" class="sub-admin" style="display: none;">
+          <div id="admDaftarPesanan"></div>
+        </div>
+
+        <!-- SUB 3: KAS & KEUANGAN -->
+        <div id="sub-kas" class="sub-admin" style="display: none;">
+          <div class="card">
+            <div class="card-title"><span>Catat Pemasukan / Pengeluaran</span></div>
+            <div class="row">
+              <select id="inpKasTipe">
+                <option value="income">Pemasukan (+)</option>
+                <option value="expense">Pengeluaran (-)</option>
+              </select>
+              <input type="number" id="inpKasNominal" placeholder="Nominal Rp" min="1" />
+            </div>
+            <input type="text" id="inpKasKet" placeholder="Keterangan transaksi..." />
+            <button class="btn btn-primary" style="width: 100%;" onclick="tambahKas()">Simpan ke Kas</button>
+          </div>
+          <div id="admDaftarKas"></div>
+        </div>
+
+        <!-- SUB 4: PENGATURAN & BACKUP -->
+        <div id="sub-pengaturan" class="sub-admin" style="display: none;">
+          <div class="card">
+            <div class="card-title"><span>Pengaturan Toko & Admin</span></div>
+            <input type="text" id="setBrand" placeholder="Nama Brand (Ulla Newanakc)" />
+            <input type="text" id="setTagline" placeholder="Tagline Header" />
+            <input type="text" id="setHeroTitle" placeholder="Judul Banner Utama" />
+            <textarea id="setHeroDesc" placeholder="Deskripsi Banner Utama"></textarea>
+            <input type="text" id="setWaAdmin" placeholder="Nomor WA Admin (format: 6281234567890)" />
+            <input type="text" id="setLokasi" placeholder="Lokasi / Daerah Usaha" />
+            <input type="password" id="setPinBaru" placeholder="PIN Admin Baru (bawaan: 1234)" />
+            <button class="btn btn-primary" style="width: 100%;" onclick="simpanPengaturan()">Simpan Pengaturan</button>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>Backup & Reset Data</span></div>
+            <div class="row">
+              <button class="btn btn-secondary" style="flex: 1;" onclick="eksporData()">Ekspor JSON</button>
+              <button class="btn btn-danger" style="flex: 1;" onclick="resetSemuaData()">Reset Data</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-tab="katalog" onclick="pindahTab('katalog', this)">
+        <span class="nav-icon">🛍️</span>
+        <span>Katalog</span>
+      </button>
+      <button class="nav-btn" data-tab="keranjang" onclick="pindahTab('keranjang', this)">
+        <span class="nav-icon">🛒</span>
+        <span>Keranjang</span>
+      </button>
+      <button class="nav-btn" data-tab="testimoni" onclick="pindahTab('testimoni', this)">
+        <span class="nav-icon">💬</span>
+        <span>Ulasan</span>
+      </button>
+      <button class="nav-btn" data-tab="admin" onclick="bukaTabAdmin(this)">
+        <span class="nav-icon">⚙️</span>
+        <span>Admin</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL LOGIN ADMIN -->
+  <div class="modal-bg" id="modalAdmin">
+    <div class="modal-card">
+      <h3 style="margin-top: 0;">Login Admin Ulla Newanakc</h3>
+      <p class="prod-desc">Masukkan PIN Admin untuk mengelola katalog, pesanan, dan kas. (PIN bawaan: <strong>75757</strong>)</p>
+      <input type="password" id="inputPinLogin" placeholder="Masukkan PIN Admin..." />
+      <div id="pesanPinSalah" style="color: var(--danger); font-size: 0.8rem; margin-bottom: 8px; display: none;">
+        PIN salah, silakan coba lagi.
+      </div>
+      <div class="row">
+        <button class="btn btn-primary" style="flex: 1;" onclick="cekPinAdmin()">Masuk</button>
+        <button class="btn btn-secondary" onclick="tutupModalAdmin()">Batal</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
